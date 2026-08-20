@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <radialGradient id="bgGlow" cx="50%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#141c28" />
+      <stop offset="50%" stop-color="#0b1017" />
+      <stop offset="100%" stop-color="#05070a" />
+    </radialGradient>
+
+    <!-- Metallic Gold Gradient for Spearhead & Accents -->
+    <linearGradient id="goldMetallic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fae19c" />
+      <stop offset="25%" stop-color="#c99e52" />
+      <stop offset="50%" stop-color="#ebd18a" />
+      <stop offset="75%" stop-color="#9e732a" />
+      <stop offset="100%" stop-color="#d8b267" />
+    </linearGradient>
+
+    <!-- Light Gold for Facet Highlights -->
+    <linearGradient id="goldLight" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ebd18a" />
+      <stop offset="50%" stop-color="#fff2c9" />
+      <stop offset="100%" stop-color="#caa055" />
+    </linearGradient>
+
+    <!-- Dark Gold for Shaded Facets -->
+    <linearGradient id="goldDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a67c33" />
+      <stop offset="50%" stop-color="#735118" />
+      <stop offset="100%" stop-color="#4a330a" />
+    </linearGradient>
+
+    <!-- Chart Bar Gradients (Ascending Prosperity) -->
+    <linearGradient id="barGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8a6729" />
+      <stop offset="100%" stop-color="#3d2c0d" />
+    </linearGradient>
+    <linearGradient id="barGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c49b4d" />
+      <stop offset="100%" stop-color="#5a4014" />
+    </linearGradient>
+    <linearGradient id="barGrad3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#eac87e" />
+      <stop offset="100%" stop-color="#7a571c" />
+    </linearGradient>
+
+    <!-- Soft Glow Filter -->
+    <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <!-- Subtle Drop Shadow -->
+    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.6" />
+    </filter>
+  </defs>
+
+  <!-- Base Rounded Badge -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGlow)" />
+  <rect width="504" height="504" x="4" y="4" rx="108" fill="none" stroke="url(#goldMetallic)" stroke-width="2" stroke-opacity="0.3" />
+
+  <!-- Outer Architectural Ring (Wealth & Asset Protection) -->
+  <circle cx="256" cy="256" r="216" fill="none" stroke="url(#goldMetallic)" stroke-width="1.5" stroke-opacity="0.25" stroke-dasharray="4 8" />
+  <circle cx="256" cy="256" r="196" fill="none" stroke="url(#goldMetallic)" stroke-width="2" stroke-opacity="0.4" />
+
+  <!-- Wealth Management Upward Growth Bars (Geometric Base) -->
+  <g filter="url(#dropShadow)">
+    <!-- Column 1 (Foundational Wealth) -->
+    <path d="M 176 348 L 208 348 L 208 376 L 176 376 Z" fill="url(#barGrad1)" />
+    <!-- Column 2 (Growth & Advisory) -->
+    <path d="M 240 304 L 272 304 L 272 376 L 240 376 Z" fill="url(#barGrad2)" />
+    <!-- Column 3 (High Net Worth Peak) -->
+    <path d="M 304 248 L 336 248 L 336 376 L 304 376 Z" fill="url(#barGrad3)" />
+  </g>
+
+  <!-- Dynamic Upward Trendline (Ascending Markets) -->
+  <path d="M 160 356 L 224 316 L 288 268 L 356 188" 
+        fill="none" 
+        stroke="url(#goldLight)" 
+        stroke-width="2.5" 
+        stroke-linecap="round" 
+        stroke-dasharray="3 6" 
+        stroke-opacity="0.7" />
+
+  <!-- The Spear's Quintessence: Precision Spearhead (Authority, Vanguard, Intelligence) -->
+  <g filter="url(#dropShadow)">
+    <!-- Left Bevel (Reflective Core) -->
+    <path d="M 256 68 
+             C 256 130, 246 178, 206 226 
+             L 256 250 Z" 
+          fill="url(#goldLight)" />
+
+    <!-- Right Bevel (Shaded Depth) -->
+    <path d="M 256 68 
+             C 256 130, 266 178, 306 226 
+             L 256 250 Z" 
+          fill="url(#goldDark)" />
+
+    <!-- Left Wing (Shielding Barb) -->
+    <path d="M 206 226 
+             C 218 244, 226 266, 224 286 
+             L 256 250 Z" 
+          fill="url(#goldMetallic)" />
+
+    <!-- Right Wing (Shielding Barb) -->
+    <path d="M 306 226 
+             C 294 244, 286 266, 288 286 
+             L 256 250 Z" 
+          fill="url(#goldDark)" />
+
+    <!-- Spine Highlight Line -->
+    <line x1="256" y1="68" x2="256" y2="250" stroke="#fff9e6" stroke-width="1.5" stroke-linecap="round" opacity="0.9" />
+  </g>
+
+  <!-- Surmounting Vanguard Spark (The Apex of Wealth Intelligence) -->
+  <g filter="url(#goldGlow)">
+    <circle cx="256" cy="68" r="4" fill="#ffffff" />
+    <path d="M 256 50 L 256 86 M 238 68 L 274 68" stroke="url(#goldLight)" stroke-width="1.5" stroke-linecap="round" />
+  </g>
+
+  <!-- Editorial/Pedigree Accents (Fine Horology & Heritage Indices) -->
+  <line x1="256" y1="420" x2="256" y2="444" stroke="url(#goldMetallic)" stroke-width="2" stroke-linecap="round" />
+  <line x1="236" y1="432" x2="276" y2="432" stroke="url(#goldMetallic)" stroke-width="1" stroke-linecap="round" opacity="0.6" />
+  
+  <circle cx="120" cy="256" r="2.5" fill="#c99e52" opacity="0.5" />
+  <circle cx="392" cy="256" r="2.5" fill="#c99e52" opacity="0.5" />
+</svg>
