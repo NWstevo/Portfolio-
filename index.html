@@ -239,6 +239,75 @@
       transition: opacity 0.3s ease;
     }
 
+    .gallery-thumb::after {
+      content: "View Gallery ↗";
+    }
+
+    .slideshow-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(2, 6, 23, 0.9);
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .slideshow-modal.open {
+      display: flex;
+    }
+
+    .slideshow-content {
+      position: relative;
+      max-width: 420px;
+      width: 100%;
+      max-height: 85vh;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      background: #0f172a;
+    }
+
+    .slideshow-content img {
+      width: 100%;
+      height: 100%;
+      max-height: 85vh;
+      object-fit: contain;
+      display: block;
+      animation: fadeImg 0.4s ease;
+    }
+
+    .slideshow-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      font-size: 1.6rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      z-index: 1001;
+    }
+
+    .slideshow-close:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    @keyframes fadeImg {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
     .project-card h3 {
       margin-bottom: 12px;
       font-size: 1.35rem;
@@ -596,9 +665,9 @@
         </div>
       </a>
 
-      <a class="project-card-link" href="#" target="_blank" rel="noopener noreferrer">
+      <div class="project-card-link" role="button" tabindex="0" onclick="openSlideshow('mealfix')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSlideshow('mealfix');}">
         <div class="project-card reveal">
-          <div class="project-thumb">
+          <div class="project-thumb gallery-thumb">
             <img src="images/MealFix.png" alt="MealFix app preview" onerror="this.parentElement.textContent='MealFix'">
           </div>
           <h3>MealFix</h3>
@@ -616,9 +685,38 @@
             </div>
           </div>
         </div>
-      </a>
+      </div>
+
+      <div class="project-card-link" role="button" tabindex="0" onclick="openSlideshow('expensetracker')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSlideshow('expensetracker');}">
+        <div class="project-card reveal">
+          <div class="project-thumb gallery-thumb">
+            <img src="images/ExpenseTracker/WhatsApp Image 2026-08-23 at 10.23.12.jpeg" alt="ExpenseTracker app preview" onerror="this.parentElement.textContent='ExpenseTracker'">
+          </div>
+          <h3>ExpenseTracker</h3>
+          <p>An Android budget manager that helps users stay in control of their finances. Users log expenses by category, track spending against a personal budget, and view a running summary of where their money is going, making it easy to spot overspending before it becomes a problem.</p>
+          <span class="tag">Android</span>
+          <span class="tag">Budget Tracking</span>
+          <span class="tag">Finance</span>
+          <div class="progress-wrap" data-progress="100">
+            <div class="progress-label">
+              <span>Progress</span>
+              <span class="progress-percent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
+
+  <div class="slideshow-modal" id="slideshowModal" onclick="if(event.target===this)closeSlideshow();">
+    <button class="slideshow-close" onclick="closeSlideshow()" aria-label="Close">&times;</button>
+    <div class="slideshow-content">
+      <img id="slideshowImg" src="" alt="Project screenshot">
+    </div>
+  </div>
 
   <section class="contact" id="contact">
     <h2 class="section-title">Let's Work Together</h2>
@@ -652,6 +750,52 @@
 
     window.addEventListener("scroll", revealOnScroll);
     window.addEventListener("load", revealOnScroll);
+
+    const projectImages = {
+      mealfix: [
+        "images/Mealfix/WhatsApp Image 2026-08-23 at 10.26.47.jpeg",
+        "images/Mealfix/WhatsApp Image 2026-08-23 at 10.26.47 (1).jpeg",
+        "images/Mealfix/WhatsApp Image 2026-08-23 at 10.26.47 (2).jpeg",
+        "images/Mealfix/WhatsApp Image 2026-08-23 at 10.26.47 (3).jpeg",
+      ],
+      expensetracker: [
+        "images/ExpenseTracker/WhatsApp Image 2026-08-23 at 10.23.12.jpeg",
+        "images/ExpenseTracker/WhatsApp Image 2026-08-23 at 10.23.12 (1).jpeg",
+        "images/ExpenseTracker/WhatsApp Image 2026-08-23 at 10.23.12 (2).jpeg",
+      ],
+    };
+
+    const slideshowModal = document.getElementById("slideshowModal");
+    const slideshowImg = document.getElementById("slideshowImg");
+    let slideshowTimer = null;
+    let slideshowIndex = 0;
+    let slideshowSet = [];
+
+    const showSlide = () => {
+      slideshowImg.src = slideshowSet[slideshowIndex];
+      slideshowIndex = (slideshowIndex + 1) % slideshowSet.length;
+    };
+
+    const openSlideshow = (key) => {
+      slideshowSet = projectImages[key];
+      if (!slideshowSet || !slideshowSet.length) return;
+      slideshowIndex = 0;
+      showSlide();
+      slideshowModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      clearInterval(slideshowTimer);
+      slideshowTimer = setInterval(showSlide, 2000);
+    };
+
+    const closeSlideshow = () => {
+      slideshowModal.classList.remove("open");
+      document.body.style.overflow = "";
+      clearInterval(slideshowTimer);
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSlideshow();
+    });
   </script>
 </body>
 </html>
