@@ -243,6 +243,93 @@
       content: "View Gallery ↗";
     }
 
+    .status-thumb::after {
+      content: "Not Yet Live ↗";
+    }
+
+    .status-content {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      padding: 46px 36px 36px;
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(30, 64, 175, 0.4), rgba(15, 23, 42, 0.98) 60%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .status-content::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: repeating-linear-gradient(135deg, #38bdf8 0, #38bdf8 12px, #1e40af 12px, #1e40af 24px);
+      background-size: 200% 100%;
+      animation: stripeMove 3s linear infinite;
+    }
+
+    .status-badge {
+      width: 72px;
+      height: 72px;
+      margin: 4px auto 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      background: rgba(56, 189, 248, 0.15);
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.35);
+      animation: floatPhoto 3s ease-in-out infinite;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 20px;
+      background: rgba(251, 191, 36, 0.15);
+      color: #fbbf24;
+      font-weight: bold;
+      font-size: 0.78rem;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      margin-bottom: 16px;
+    }
+
+    .status-content h3 {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+    }
+
+    .status-message {
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 26px;
+      font-size: 0.95rem;
+    }
+
+    .status-progress-wrap {
+      text-align: left;
+    }
+
+    .status-progress-wrap .progress-label {
+      margin-bottom: 8px;
+    }
+
+    @keyframes stripeMove {
+      from {
+        background-position: 0 0;
+      }
+      to {
+        background-position: -48px 0;
+      }
+    }
+
     .slideshow-modal {
       display: none;
       position: fixed;
@@ -510,50 +597,6 @@
         </div>
       </a>
 
-      <a class="project-card-link" href="#" target="_blank" rel="noopener noreferrer">
-        <div class="project-card reveal">
-          <div class="project-thumb">
-            <img src="images/flycast.png" alt="FlyCast promotional graphic" onerror="this.parentElement.textContent='FlyCast'">
-          </div>
-          <h3>FlyCast</h3>
-          <p>A broadcast hub that lets creators publish once and distribute everywhere. Connect your accounts and push a single post out to YouTube, TikTok, Instagram, Facebook, X, and LinkedIn at the same time, cutting out repetitive manual uploads.</p>
-          <span class="tag">JavaScript</span>
-          <span class="tag">Social Media</span>
-          <span class="tag">Automation</span>
-          <div class="progress-wrap" data-progress="60">
-            <div class="progress-label">
-              <span>Progress</span>
-              <span class="progress-percent">0%</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill"></div>
-            </div>
-          </div>
-        </div>
-      </a>
-
-      <a class="project-card-link" href="#" target="_blank" rel="noopener noreferrer">
-        <div class="project-card reveal">
-          <div class="project-thumb">
-            <img src="images/converter-hub.png" alt="Converter Hub preview" onerror="this.parentElement.textContent='Converter Hub'">
-          </div>
-          <h3>Converter Hub</h3>
-          <p>A file conversion tool that switches documents between office formats (Word, Excel, PowerPoint, and more) and can also merge multiple images into a single PDF, all from one place.</p>
-          <span class="tag">TypeScript</span>
-          <span class="tag">File Conversion</span>
-          <span class="tag">Productivity</span>
-          <div class="progress-wrap" data-progress="47">
-            <div class="progress-label">
-              <span>Progress</span>
-              <span class="progress-percent">0%</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill"></div>
-            </div>
-          </div>
-        </div>
-      </a>
-
       <a class="project-card-link" href="https://www.spearsmm.com/#top" target="_blank" rel="noopener noreferrer">
         <div class="project-card reveal">
           <div class="project-thumb">
@@ -564,29 +607,6 @@
           <span class="tag">React</span>
           <span class="tag">Marketing Agency</span>
           <span class="tag">Branding</span>
-          <div class="progress-wrap" data-progress="100">
-            <div class="progress-label">
-              <span>Progress</span>
-              <span class="progress-percent">0%</span>
-            </div>
-            <div class="progress-track">
-              <div class="progress-fill"></div>
-            </div>
-          </div>
-        </div>
-      </a>
-
-      <a class="project-card-link" href="https://bleris.netlify.app/" target="_blank" rel="noopener noreferrer">
-        <div class="project-card reveal">
-          <div class="project-thumb">
-            <img src="images/bleris.png" alt="Bleris Cakes and Pastries homepage" onerror="this.parentElement.textContent='Bleris'">
-          </div>
-          <h3>Bleris Cakes and Pastries</h3>
-          <p>An online storefront for a home bakery in Kumba. Customers browse a full cake and pastry catalogue, add items to a cart, place custom orders for dessert tables and centerpieces, and contact the baker directly.</p>
-          <span class="tag">HTML</span>
-          <span class="tag">CSS</span>
-          <span class="tag">JavaScript</span>
-          <span class="tag">E-commerce</span>
           <div class="progress-wrap" data-progress="100">
             <div class="progress-label">
               <span>Progress</span>
@@ -621,17 +641,18 @@
         </div>
       </a>
 
-      <a class="project-card-link" href="#" target="_blank" rel="noopener noreferrer">
+      <a class="project-card-link" href="https://bleris.netlify.app/" target="_blank" rel="noopener noreferrer">
         <div class="project-card reveal">
           <div class="project-thumb">
-            <img src="images/buddy.png" alt="Fly-High-buddy preview" onerror="this.parentElement.textContent='Fly-High-buddy'">
+            <img src="images/bleris.png" alt="Bleris Cakes and Pastries homepage" onerror="this.parentElement.textContent='Bleris'">
           </div>
-          <h3>Fly-High-buddy</h3>
-          <p>A productivity assistant browser extension that breaks tasks down into manageable steps and follows up to make sure they actually get done. It tracks distractions as they happen, suggests breaks at the right moments, and offers encouraging rewards for completed tasks.</p>
+          <h3>Bleris Cakes and Pastries</h3>
+          <p>An online storefront for a home bakery in Kumba. Customers browse a full cake and pastry catalogue, add items to a cart, place custom orders for dessert tables and centerpieces, and contact the baker directly.</p>
+          <span class="tag">HTML</span>
+          <span class="tag">CSS</span>
           <span class="tag">JavaScript</span>
-          <span class="tag">Browser Extension</span>
-          <span class="tag">Productivity</span>
-          <div class="progress-wrap" data-progress="50">
+          <span class="tag">E-commerce</span>
+          <div class="progress-wrap" data-progress="100">
             <div class="progress-label">
               <span>Progress</span>
               <span class="progress-percent">0%</span>
@@ -643,9 +664,53 @@
         </div>
       </a>
 
-      <a class="project-card-link" href="#" target="_blank" rel="noopener noreferrer">
+      <div class="project-card-link" role="button" tabindex="0" onclick="openStatusModal(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStatusModal(this);}">
         <div class="project-card reveal">
-          <div class="project-thumb">
+          <div class="project-thumb status-thumb">
+            <img src="images/flycast.png" alt="FlyCast promotional graphic" onerror="this.parentElement.textContent='FlyCast'">
+          </div>
+          <h3>FlyCast</h3>
+          <p>A broadcast hub that lets creators publish once and distribute everywhere. Connect your accounts and push a single post out to YouTube, TikTok, Instagram, Facebook, X, and LinkedIn at the same time, cutting out repetitive manual uploads.</p>
+          <span class="tag">JavaScript</span>
+          <span class="tag">Social Media</span>
+          <span class="tag">Automation</span>
+          <div class="progress-wrap" data-progress="60">
+            <div class="progress-label">
+              <span>Progress</span>
+              <span class="progress-percent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card-link" role="button" tabindex="0" onclick="openStatusModal(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStatusModal(this);}">
+        <div class="project-card reveal">
+          <div class="project-thumb status-thumb">
+            <img src="images/converter-hub.png" alt="Converter Hub preview" onerror="this.parentElement.textContent='Converter Hub'">
+          </div>
+          <h3>Converter Hub</h3>
+          <p>A file conversion tool that switches documents between office formats (Word, Excel, PowerPoint, and more) and can also merge multiple images into a single PDF, all from one place.</p>
+          <span class="tag">TypeScript</span>
+          <span class="tag">File Conversion</span>
+          <span class="tag">Productivity</span>
+          <div class="progress-wrap" data-progress="47">
+            <div class="progress-label">
+              <span>Progress</span>
+              <span class="progress-percent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card-link" role="button" tabindex="0" onclick="openStatusModal(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStatusModal(this);}">
+        <div class="project-card reveal">
+          <div class="project-thumb status-thumb">
             <img src="images/carrygo.png" alt="CarryGo preview" onerror="this.parentElement.textContent='CarryGo'">
           </div>
           <h3>CarryGo</h3>
@@ -663,7 +728,29 @@
             </div>
           </div>
         </div>
-      </a>
+      </div>
+
+      <div class="project-card-link" role="button" tabindex="0" onclick="openStatusModal(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStatusModal(this);}">
+        <div class="project-card reveal">
+          <div class="project-thumb status-thumb">
+            <img src="images/buddy.png" alt="Fly-High-buddy preview" onerror="this.parentElement.textContent='Fly-High-buddy'">
+          </div>
+          <h3>Fly-High-buddy</h3>
+          <p>A productivity assistant browser extension that breaks tasks down into manageable steps and follows up to make sure they actually get done. It tracks distractions as they happen, suggests breaks at the right moments, and offers encouraging rewards for completed tasks.</p>
+          <span class="tag">JavaScript</span>
+          <span class="tag">Browser Extension</span>
+          <span class="tag">Productivity</span>
+          <div class="progress-wrap" data-progress="50">
+            <div class="progress-label">
+              <span>Progress</span>
+              <span class="progress-percent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="project-card-link" role="button" tabindex="0" onclick="openSlideshow('mealfix')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSlideshow('mealfix');}">
         <div class="project-card reveal">
@@ -715,6 +802,25 @@
     <button class="slideshow-close" onclick="closeSlideshow()" aria-label="Close">&times;</button>
     <div class="slideshow-content">
       <img id="slideshowImg" src="" alt="Project screenshot">
+    </div>
+  </div>
+
+  <div class="slideshow-modal" id="statusModal" onclick="if(event.target===this)closeStatusModal();">
+    <button class="slideshow-close" onclick="closeStatusModal()" aria-label="Close">&times;</button>
+    <div class="status-content">
+      <div class="status-badge">🚀</div>
+      <span class="status-pill">Not Yet Live</span>
+      <h3 id="statusTitle"></h3>
+      <p class="status-message">This one hasn't launched yet — still in active development behind the scenes. Here's how far along the build is.</p>
+      <div class="status-progress-wrap">
+        <div class="progress-label">
+          <span>Build Progress</span>
+          <span id="statusPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="statusFill"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -793,8 +899,35 @@
       clearInterval(slideshowTimer);
     };
 
+    const statusModal = document.getElementById("statusModal");
+    const statusTitle = document.getElementById("statusTitle");
+    const statusPercent = document.getElementById("statusPercent");
+    const statusFill = document.getElementById("statusFill");
+
+    const openStatusModal = (cardLink) => {
+      const title = cardLink.querySelector("h3").textContent;
+      const progress = cardLink.querySelector(".progress-wrap").dataset.progress || 0;
+      statusTitle.textContent = title;
+      statusFill.style.width = "0%";
+      statusPercent.textContent = "0%";
+      statusModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      requestAnimationFrame(() => {
+        statusFill.style.width = `${progress}%`;
+        statusPercent.textContent = `${progress}%`;
+      });
+    };
+
+    const closeStatusModal = () => {
+      statusModal.classList.remove("open");
+      document.body.style.overflow = "";
+    };
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeSlideshow();
+      if (e.key === "Escape") {
+        closeSlideshow();
+        closeStatusModal();
+      }
     });
   </script>
 </body>
