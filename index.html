@@ -28,6 +28,9 @@
       padding: 40px 20px;
       background: radial-gradient(circle at top, #1e40af, #0f172a 55%);
       position: relative;
+      /* the radar rings reach past the screen edge on phones; don't let the page scroll sideways */
+      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     /*
@@ -102,9 +105,16 @@
      */
     .hero-photo-wrap {
       position: relative;
-      width: 170px;
-      height: 170px;
+      width: 230px;
+      height: 230px;
       margin: 30px auto 25px;
+    }
+
+    @media (max-width: 600px) {
+      .hero-photo-wrap {
+        width: 190px;
+        height: 190px;
+      }
     }
 
     .hero-photo {
@@ -123,13 +133,17 @@
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 2px solid rgba(56, 189, 248, 0.5);
+      border: 60px solid #075985;
+      /* soft, faded inner and outer edges */
+      filter: blur(16px);
       opacity: 0;
       pointer-events: none;
-      /* grow eases out like a sonar ping; the fade is steady so the ring stays visible as it travels */
-      animation:
-        radarGrow 3.6s cubic-bezier(0.25, 0.6, 0.35, 1) infinite,
-        radarFade 3.6s linear infinite;
+      /*
+       * One ring pulses out in 4 steps (1s each), thicker each step (70 → 90 → 110 → 140px): step 1 fades in 0 → 0.8 (0.7s),
+       * fainter at each next step, fading out during step 4. Then the next
+       * pulse starts at step 1.
+       */
+      animation: radarStep 4s step-end infinite;
     }
 
     /* Keep the text above the rings, so the waves pass behind it */
@@ -140,28 +154,40 @@
       z-index: 2;
     }
 
-    .radar-ring:nth-child(2) {
-      animation-delay: 1.2s;
-    }
-
-    .radar-ring:nth-child(3) {
-      animation-delay: 2.4s;
-    }
-
-    @keyframes radarGrow {
-      from {
-        inset: 0;
-      }
-      to {
+    @keyframes radarStep {
+      0% {
         inset: -70px;
+        border-width: 70px;
+        opacity: 0;
+        /* step 1 fades in from 0 to 0.8 over the first 0.7s */
+        animation-timing-function: linear;
       }
-    }
-
-    @keyframes radarFade {
-      from {
-        opacity: 0.45;
+      17.5% {
+        inset: -70px;
+        border-width: 70px;
+        opacity: 0.8;
+        animation-timing-function: step-end;
       }
-      to {
+      25% {
+        inset: -140px;
+        border-width: 90px;
+        opacity: 0.6;
+      }
+      50% {
+        inset: -210px;
+        border-width: 110px;
+        opacity: 0.3;
+      }
+      75% {
+        inset: -280px;
+        border-width: 140px;
+        opacity: 0.12;
+        /* the last step fades out smoothly instead of jumping */
+        animation-timing-function: linear;
+      }
+      100% {
+        inset: -280px;
+        border-width: 140px;
         opacity: 0;
       }
     }
@@ -226,103 +252,22 @@
       box-shadow: 0 12px 30px rgba(56, 189, 248, 0.35);
     }
 
+    /*
+     * Header icons, held in place by the layout so they never touch the text:
+     * languages (+ CODE) on the left and admin/service providers on the right,
+     * each in stacks of 4 (biggest, on the edge), 3 (big) and 2 (normal, nearest
+     * the text), and the rest in a row under the buttons. Below 1280px wide the sides become rows: languages above the
+     * name, providers at the bottom.
+     */
     .lang-circle {
-      position: absolute;
+      --icon: 60px;
+      flex: 0 0 auto;
+      width: var(--icon);
+      height: var(--icon);
       border-radius: 50%;
       overflow: hidden;
       box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
       animation: float 6s ease-in-out infinite;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    /* Arrange mode (open the page with ?arrange): drag the circles into place */
-    .arranging .lang-circle {
-      pointer-events: auto;
-      cursor: grab;
-      z-index: 3;
-      animation-play-state: paused;
-      touch-action: none;
-    }
-
-    .arranging .lang-circle.dragging {
-      cursor: grabbing;
-    }
-
-    .arranging .lang-circle.pinned {
-      outline: 3px solid #38bdf8;
-      outline-offset: 3px;
-    }
-
-    .arranging .lang-circle.too-close {
-      outline: 3px solid #f87171;
-      outline-offset: 3px;
-    }
-
-    .arrange-panel {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 1000;
-      width: min(340px, calc(100vw - 40px));
-      padding: 18px;
-      border-radius: 14px;
-      background: rgba(2, 6, 23, 0.94);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-      color: #f8fafc;
-      font-size: 0.9rem;
-      line-height: 1.5;
-      text-align: left;
-    }
-
-    .arrange-panel h4 {
-      margin-bottom: 6px;
-      font-size: 1rem;
-    }
-
-    .arrange-panel p {
-      color: #cbd5e1;
-      margin-bottom: 10px;
-    }
-
-    .arrange-panel .arrange-status {
-      color: #f87171;
-      min-height: 1.5em;
-    }
-
-    .arrange-panel .arrange-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .arrange-panel button {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid #38bdf8;
-      background: transparent;
-      color: #38bdf8;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .arrange-panel button.primary {
-      background: #38bdf8;
-      color: #020617;
-    }
-
-    .arrange-panel textarea {
-      width: 100%;
-      height: 110px;
-      padding: 8px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: #0f172a;
-      color: #cbd5e1;
-      font: 0.75rem/1.4 Menlo, Consolas, monospace;
-      resize: vertical;
     }
 
     .lang-circle img {
@@ -346,15 +291,119 @@
       object-fit: contain;
     }
 
-    @media (max-width: 700px) {
-      /* Separate scale property, so it multiplies with the float animation */
-      .lang-circle {
-        scale: 0.6;
+    /* Each side: three stacks side by side - 4 on the edge, then 3, then 2 nearest the text */
+    .icon-column {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .icon-column-left {
+      left: 16px;
+    }
+
+    .icon-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      /* room for one icon to bounce up (16px) and grow while its neighbour rests */
+      gap: 28px;
+    }
+
+    /*
+     * Edge stack biggest, middle stack big, inner stack normal. --edge grows with
+     * the window (56px at 1280px wide, 104px from about 1500px) so the pyramids
+     * stay at least 25px clear of the text at every width.
+     */
+    .icon-column {
+      --edge: clamp(56px, calc(20vw - 195px), 104px);
+    }
+
+    .stack-edge .lang-circle {
+      --icon: var(--edge);
+    }
+
+    .stack-middle .lang-circle {
+      --icon: calc(var(--edge) * 0.86);
+    }
+
+    .stack-inner .lang-circle {
+      --icon: calc(var(--edge) * 0.72);
+    }
+
+    .icon-column-right {
+      right: 16px;
+    }
+
+    .icon-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 26px 18px;
+      /* bounce (16px) + scale-up + a clear gap below the buttons */
+      margin-top: 85px;
+    }
+
+    .icon-row .lang-circle {
+      --icon: 68px;
+    }
+
+    /* Narrower screens: the columns become rows above and below the hero */
+    @media (max-width: 1279px) {
+      header {
+        flex-direction: column;
       }
 
-      /* Keep the hero readable on phones: only CODE and the languages float */
-      .tool-logo {
-        display: none;
+      .icon-column {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        max-width: 760px;
+        gap: 26px 16px;
+      }
+
+      .icon-stack {
+        display: contents;
+      }
+
+      .icon-column-left {
+        order: 0;
+        /* at least 25px clear of the heading, plus the scale-up */
+        margin: 20px 0 32px;
+      }
+
+      .hero-content {
+        order: 1;
+      }
+
+      .icon-column-right {
+        order: 2;
+        margin: 34px 0 10px;
+      }
+
+      .icon-column .lang-circle,
+      .icon-row .lang-circle,
+      .icon-column .icon-stack .lang-circle {
+        --icon: 60px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .icon-column .lang-circle,
+      .icon-row .lang-circle,
+      .icon-column .icon-stack .lang-circle {
+        --icon: 50px;
+      }
+
+      .icon-column,
+      .icon-row {
+        gap: 24px 12px;
       }
     }
 
@@ -378,6 +427,49 @@
 
     .about {
       background: #020617;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Keep the About text above the swelling icons */
+    .about > *:not(.about-swell) {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Icons swell from the centre of About Me, one after another, until they
+       grow past the section edges (clipped, so they never spill out) */
+    .about-swell {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .swell-icon {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      overflow: hidden;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0);
+      will-change: transform, opacity;
+    }
+
+    .swell-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .swell-icon.logo-circle img {
+      width: 56%;
+      height: 56%;
+      object-fit: contain;
     }
 
     .about-box {
@@ -388,6 +480,11 @@
       border-radius: 22px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       line-height: 1.8;
+      color: #f1f5f9;
+      font-weight: 500;
+    }
+
+    .about .section-subtitle {
       color: #cbd5e1;
     }
 
@@ -713,7 +810,7 @@
         transform: translateY(0) scale(1);
       }
       50% {
-        transform: translateY(-30px) scale(1.15);
+        transform: translateY(-16px) scale(1.15);
       }
     }
 
@@ -739,83 +836,84 @@
 </head>
 <body>
   <header>
-    <div class="lang-circle" data-icon="html" style="top:14%; left:9%; width:92px; height:92px; animation-duration:5.5s;">
-      <img src="images/html.png" alt="HTML">
-    </div>
-    <div class="lang-circle" data-icon="css" style="top:40%; left:6%; width:76px; height:76px; animation-duration:6.5s; animation-delay:1s;">
-      <img src="images/css.png" alt="CSS" style="object-position: center 55%;">
-    </div>
-    <div class="lang-circle" data-icon="react" style="top:66%; left:11%; width:66px; height:66px; animation-duration:6s; animation-delay:2s;">
-      <img src="images/react-js.png" alt="React" style="object-position: center 30%;">
-    </div>
-    <div class="lang-circle" data-icon="javascript" style="top:26%; right:8%; width:108px; height:108px; animation-duration:5s; animation-delay:0.5s;">
-      <img src="images/javascript.png" alt="JavaScript" style="object-position: center 30%;">
-    </div>
-    <div class="lang-circle" data-icon="nodejs" style="top:48%; right:12%; width:88px; height:88px; animation-duration:7s; animation-delay:1.5s;">
-      <img src="images/nodejs.png" alt="Node.js" style="object-position: center 45%;">
-    </div>
-    <div class="lang-circle" data-icon="python" style="top:68%; right:9%; width:104px; height:104px; animation-duration:7.5s; animation-delay:0.8s;">
-      <img src="images/python.png" alt="Python" style="object-position: center 40%;">
-    </div>
-    <div class="lang-circle" data-icon="postgresql" style="top:8%; right:13%; width:70px; height:70px; animation-duration:5.8s; animation-delay:2.4s;">
-      <img src="images/postgres.png" alt="PostgreSQL" style="object-position: center 40%;">
+    <!-- Left: web programming languages (+ CODE), in stacks of 4, 3 and 2 -->
+    <div class="icon-column icon-column-left">
+      <div class="icon-stack stack-edge">
+        <div class="lang-circle" data-icon="html" style="animation-duration:5.5s; animation-delay:0s;">
+          <img src="images/html.png" alt="HTML">
+        </div>
+        <div class="lang-circle" data-icon="css" style="animation-duration:6.5s; animation-delay:1s;">
+          <img src="images/css.png" alt="CSS" style="object-position: center 55%;">
+        </div>
+        <div class="lang-circle" data-icon="javascript" style="animation-duration:5s; animation-delay:0.5s;">
+          <img src="images/javascript.png" alt="JavaScript" style="object-position: center 30%;">
+        </div>
+        <div class="lang-circle" data-icon="python" style="animation-duration:7.5s; animation-delay:0.8s;">
+          <img src="images/python.png" alt="Python" style="object-position: center 40%;">
+        </div>
+      </div>
+      <div class="icon-stack stack-middle">
+        <div class="lang-circle" data-icon="react" style="animation-duration:6s; animation-delay:2s;">
+          <img src="images/react-js.png" alt="React" style="object-position: center 30%;">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="nextjs" style="background:#000000; animation-duration:5.9s; animation-delay:0.6s;">
+          <img src="images/logos/nextdotjs.svg" alt="Next.js">
+        </div>
+        <div class="lang-circle" data-icon="nodejs" style="animation-duration:7s; animation-delay:1.5s;">
+          <img src="images/nodejs.png" alt="Node.js" style="object-position: center 45%;">
+        </div>
+      </div>
+      <div class="icon-stack stack-inner">
+        <div class="lang-circle" data-icon="postgresql" style="animation-duration:5.8s; animation-delay:2.4s;">
+          <img src="images/postgres.png" alt="PostgreSQL" style="object-position: center 40%;">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="code" style="background:#000000; animation-duration:6.2s; animation-delay:0.3s;">
+          <img src="images/logos/code-university.svg" alt="CODE University">
+        </div>
+      </div>
     </div>
 
-    <!-- CODE University -->
-    <div class="lang-circle logo-circle" data-icon="code" style="top:27%; left:2%; width:96px; height:96px; background:#000000; animation-duration:6.2s; animation-delay:0.3s;">
-      <img src="images/logos/code-university.svg" alt="CODE University">
-    </div>
-
-    <!-- Tools and platforms (hidden on phones) -->
-    <div class="lang-circle logo-circle tool-logo" data-icon="github" style="top:4%; left:3%; width:60px; height:60px; background:#181717; animation-duration:5.6s; animation-delay:1.2s;">
-      <img src="images/logos/github.svg" alt="GitHub">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="supabase" style="top:30%; left:14.5%; width:64px; height:64px; background:#3FCF8E; animation-duration:6.8s; animation-delay:2.1s;">
-      <img src="images/logos/supabase.svg" alt="Supabase">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="nextjs" style="top:52%; left:1.5%; width:70px; height:70px; background:#000000; animation-duration:5.9s; animation-delay:0.6s;">
-      <img src="images/logos/nextdotjs.svg" alt="Next.js">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="netlify" style="top:52%; left:14%; width:60px; height:60px; background:#00C7B7; animation-duration:7.2s; animation-delay:1.7s;">
-      <img src="images/logos/netlify.svg" alt="Netlify">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="android" style="top:78%; left:3%; width:72px; height:72px; background:#3DDC84; animation-duration:6.4s; animation-delay:2.6s;">
-      <img src="images/logos/android.svg" alt="Android">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="expo" style="top:85%; left:14%; width:58px; height:58px; background:#1C2024; animation-duration:5.4s; animation-delay:0.9s;">
-      <img src="images/logos/expo.svg" alt="Expo">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="render" style="top:5%; right:3%; width:58px; height:58px; background:#000000; animation-duration:6.6s; animation-delay:1.4s;">
-      <img src="images/logos/render.svg" alt="Render">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="ios" style="top:20%; right:15.5%; width:58px; height:58px; background:#000000; animation-duration:5.7s; animation-delay:2.3s;">
-      <img src="images/logos/ios.svg" alt="iOS">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="ionos" style="top:40%; right:2.5%; width:66px; height:66px; background:#003D8F; animation-duration:7s; animation-delay:0.4s;">
-      <img src="images/logos/ionos.svg" alt="IONOS">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="brevo" style="top:60%; right:2.5%; width:60px; height:60px; background:#0B996E; animation-duration:6.1s; animation-delay:1.9s;">
-      <img src="images/logos/brevo.svg" alt="Brevo">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="namecheap" style="top:84%; right:14%; width:62px; height:62px; background:#DE3723; animation-duration:6.9s; animation-delay:1.1s;">
-      <img src="images/logos/namecheap.svg" alt="Namecheap">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="n8n" style="top:10%; left:30%; width:62px; height:62px; background:#EA4B71; animation-duration:6.3s; animation-delay:0.7s;">
-      <img src="images/logos/n8n.svg" alt="n8n">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="claude" style="top:80%; left:30%; width:66px; height:66px; background:#D97757; animation-duration:5.8s; animation-delay:1.6s;">
-      <img src="images/logos/claude.svg" alt="Claude">
-    </div>
-    <div class="lang-circle logo-circle tool-logo" data-icon="obsidian" style="top:80%; right:30%; width:62px; height:62px; background:#7C3AED; animation-duration:6.7s; animation-delay:2.2s;">
-      <img src="images/logos/obsidian.svg" alt="Obsidian">
+    <!-- Right: admin and service providers, in stacks of 2, 3 and 4 (mirrored) -->
+    <div class="icon-column icon-column-right">
+      <div class="icon-stack stack-inner">
+        <div class="lang-circle logo-circle" data-icon="github" style="background:#181717; animation-duration:5.6s; animation-delay:1.2s;">
+          <img src="images/logos/github.svg" alt="GitHub">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="render" style="background:#000000; animation-duration:6.6s; animation-delay:1.4s;">
+          <img src="images/logos/render.svg" alt="Render">
+        </div>
+      </div>
+      <div class="icon-stack stack-middle">
+        <div class="lang-circle logo-circle" data-icon="ionos" style="background:#003D8F; animation-duration:7s; animation-delay:0.4s;">
+          <img src="images/logos/ionos.svg" alt="IONOS">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="namecheap" style="background:#DE3723; animation-duration:6.9s; animation-delay:1.1s;">
+          <img src="images/logos/namecheap.svg" alt="Namecheap">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="brevo" style="background:#0B996E; animation-duration:6.1s; animation-delay:1.9s;">
+          <img src="images/logos/brevo.svg" alt="Brevo">
+        </div>
+      </div>
+      <div class="icon-stack stack-edge">
+        <div class="lang-circle logo-circle" data-icon="supabase" style="background:#3FCF8E; animation-duration:6.8s; animation-delay:2.1s;">
+          <img src="images/logos/supabase.svg" alt="Supabase">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="netlify" style="background:#00C7B7; animation-duration:7.2s; animation-delay:1.7s;">
+          <img src="images/logos/netlify.svg" alt="Netlify">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="n8n" style="background:#EA4B71; animation-duration:6.3s; animation-delay:0.7s;">
+          <img src="images/logos/n8n.svg" alt="n8n">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="claude" style="background:#D97757; animation-duration:5.8s; animation-delay:1.6s;">
+          <img src="images/logos/claude.svg" alt="Claude">
+        </div>
+      </div>
     </div>
 
     <div class="hero-content">
       <h1>Hello, I'm <span>Stephen Wiendoh</span></h1>
 
       <div class="hero-photo-wrap">
-        <span class="radar-ring" aria-hidden="true"></span>
-        <span class="radar-ring" aria-hidden="true"></span>
         <span class="radar-ring" aria-hidden="true"></span>
         <div class="hero-photo">
           <img src="images/profile.png" alt="Stephen Wiendoh" onerror="this.closest('.hero-photo-wrap').style.display='none'">
@@ -830,16 +928,42 @@
         <a href="#projects" class="btn btn-primary">View My Projects</a>
         <a href="#contact" class="btn btn-secondary">Contact Me</a>
       </div>
+
+      <!-- Below the buttons: everything else -->
+      <div class="icon-row">
+        <div class="lang-circle logo-circle" data-icon="obsidian" style="background:#7C3AED; animation-duration:6.7s; animation-delay:2.2s;">
+          <img src="images/logos/obsidian.svg" alt="Obsidian">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="ios" style="background:#000000; animation-duration:5.7s; animation-delay:2.3s;">
+          <img src="images/logos/ios.svg" alt="iOS">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="android" style="background:#3DDC84; animation-duration:6.4s; animation-delay:2.6s;">
+          <img src="images/logos/android.svg" alt="Android">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="expo" style="background:#1C2024; animation-duration:5.4s; animation-delay:0.9s;">
+          <img src="images/logos/expo.svg" alt="Expo">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="vscode" style="background:#007ACC; animation-duration:6.2s; animation-delay:1.3s;">
+          <img src="images/logos/vscode.svg" alt="VS Code">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="androidstudio" style="background:#073042; animation-duration:5.9s; animation-delay:2.5s;">
+          <img src="images/logos/androidstudio.svg" alt="Android Studio">
+        </div>
+        <div class="lang-circle logo-circle" data-icon="xcode" style="background:#147EFB; animation-duration:6.6s; animation-delay:0.5s;">
+          <img src="images/logos/xcode.svg" alt="Xcode">
+        </div>
+      </div>
     </div>
   </header>
 
   <section class="about" id="about">
+    <div class="about-swell" aria-hidden="true"></div>
     <h2 class="section-title">About Me</h2>
     <p class="section-subtitle">A short introduction to who I am and what I am building.</p>
 
     <div class="about-box reveal">
       <p>
-        I am a software engineer student. I have skills and enjoy learning about web development, Python, JavaScript, React, UI/UX design, Android/IOS development and automations.
+        I am a software engineer student at CODE University. I have skills and enjoy learning about web development, Python, JavaScript, React, UI/UX design, Android/IOS development and automations.
         My goal is to become a professional software engineer with specialty in AI engineering and Fullstack development with the ability of Creating websites and applications
         that solve real problems for people and businesses.
       </p>
@@ -1225,322 +1349,58 @@
     window.addEventListener("scroll", revealOnScroll);
     window.addEventListener("load", revealOnScroll);
 
-    /*
-     * Floating icon positions you choose yourself.
-     * Each entry pins one icon (by its data-icon name) to [x%, y%] of the header,
-     * measured to the icon's centre. Icons not listed are placed automatically,
-     * spread evenly around the pinned ones. Phones always use the automatic layout.
-     * To set these by dragging, open the site with ?arrange at the end of the address.
-     */
-    const ICON_POSITIONS = {};
+    // About Me: the hero icons swell from the centre one at a time at 0.06 opacity
+    // until they grow past the section edges, then the next one starts.
+    (() => {
+      const about = document.querySelector(".about");
+      const layer = about && about.querySelector(".about-swell");
+      if (!layer || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    /*
-     * Automatic layout: every icon stays at least ICON_GAP px away from the
-     * profile photo and from the heading, intro text and buttons, even at the top
-     * of its bounce (30px up, 115% size). The photo itself stays still.
-     * An icon that cannot fit (small screens) is hidden rather than overlap.
-     */
-    const ICON_GAP = 25;
-    const BOUNCE = 30;
-    const BOUNCE_SCALE = 1.15;
-    const EDGE = 12;
-    const ICON_SPACING = 12;
-    const GRID_STEP = 12;
+      const BASE = 240;        // .swell-icon size in px
+      const DURATION = 7000;   // one icon's swell, in ms
+      const OVERLAP = 0.8;     // the next icon starts when this one is 80% done
 
-    const ARRANGE = new URLSearchParams(location.search).has("arrange");
-    const ARRANGE_KEY = "portfolio-icon-positions";
-    const isPhone = () => window.matchMedia("(max-width: 700px)").matches;
-
-    // In arrange mode, positions you are still working on are kept in this browser.
-    let iconPositions = { ...ICON_POSITIONS };
-    if (ARRANGE) {
-      try {
-        const saved = JSON.parse(localStorage.getItem(ARRANGE_KEY));
-        if (saved && typeof saved === "object") iconPositions = saved;
-      } catch (err) { /* ignore unreadable saved positions */ }
-    }
-
-    // Rangewise distance between [ya, yb] and [ta, tb] (0 when they overlap).
-    const rangeGap = (ya, yb, ta, tb) => (yb < ta ? ta - yb : ya > tb ? ya - tb : 0);
-
-    // Measures the header, its photo, text and icons. Shared by layout and arrange mode.
-    const measureHero = () => {
-      const header = document.querySelector("header");
-      const heroContent = document.querySelector(".hero-content");
-      const photo = document.querySelector(".hero-photo-wrap");
-      const icons = [...header.querySelectorAll(".lang-circle")]
-        .filter((el) => getComputedStyle(el).display !== "none");
-      if (!icons.length) return null;
-
-      const W = header.clientWidth;
-      const H = header.clientHeight;
-      const hdr = header.getBoundingClientRect();
-
-      // The `scale` property (0.6 on phones) shrinks the icon and its bounce together.
-      const baseScale = parseFloat(getComputedStyle(icons[0]).scale) || 1;
-      const bounce = BOUNCE * baseScale;
-      const peakRadius = (el) => (el.offsetWidth / 2) * baseScale * BOUNCE_SCALE;
-
-      const obstacles = [];
-      let photoMidY = H / 2;
-      if (photo && getComputedStyle(photo).display !== "none") {
-        // offset* values ignore the fade-in and float transforms.
-        const cx = heroContent.offsetLeft + photo.offsetLeft + photo.offsetWidth / 2;
-        const cy = heroContent.offsetTop + photo.offsetTop + photo.offsetHeight / 2;
-        const R = photo.offsetWidth / 2;
-        photoMidY = cy;
-        obstacles.push((x, y, r) => Math.hypot(x - cx, rangeGap(y - bounce, y, cy, cy)) - R - r);
-      }
-
-      // Text and buttons: the actual line boxes, minus the hero's fade-in offset.
-      const t = getComputedStyle(heroContent).transform;
-      const fadeY = t && t !== "none" ? new DOMMatrixReadOnly(t).m42 : 0;
-      const boxes = [];
-      heroContent.querySelectorAll("h1, p").forEach((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        boxes.push(...range.getClientRects());
+      const icons = [...document.querySelectorAll("header .lang-circle")].map((src) => {
+        const el = document.createElement("div");
+        el.className = "swell-icon" + (src.classList.contains("logo-circle") ? " logo-circle" : "");
+        el.style.background = src.style.background;
+        const img = src.querySelector("img").cloneNode();
+        img.alt = "";
+        img.removeAttribute("onerror");
+        el.appendChild(img);
+        layer.appendChild(el);
+        return el;
       });
-      heroContent.querySelectorAll(".btn").forEach((el) => boxes.push(el.getBoundingClientRect()));
-      boxes
-        .filter((b) => b.width > 0 && b.height > 0)
-        .forEach((b) => {
-          const left = b.left - hdr.left, right = b.right - hdr.left;
-          const top = b.top - hdr.top - fadeY, bottom = b.bottom - hdr.top - fadeY;
-          obstacles.push((x, y, r) => {
-            const dx = x < left ? left - x : x > right ? x - right : 0;
-            return Math.hypot(dx, rangeGap(y - bounce, y, top, bottom)) - r;
-          });
-        });
+      if (!icons.length) return;
 
-      return {
-        header, W, H, icons, bounce, peakRadius, photoMidY,
-        // Smallest gap between an icon and the photo/text over its whole bounce.
-        obstacleGap: (x, y, r) => Math.min(Infinity, ...obstacles.map((gap) => gap(x, y, r))),
-        insideHeader: (x, y, r) =>
-          x >= r + EDGE && x <= W - r - EDGE && y >= r + bounce + EDGE && y <= H - r - EDGE,
-        // Gap between two icons, allowing for them bouncing out of step.
-        iconGap: (a, x, y, r) => Math.hypot(a.x - x, Math.max(0, Math.abs(a.y - y) - bounce)) - a.r - r,
+      let index = 0;
+      let timer = null;
+      let visible = false;
+
+      const swellNext = () => {
+        if (!visible) { timer = null; return; }
+        const el = icons[index];
+        index = (index + 1) % icons.length;
+        const { width, height } = about.getBoundingClientRect();
+        const end = (Math.hypot(width, height) * 1.1) / BASE;
+        el.animate(
+          [
+            { transform: "translate(-50%, -50%) scale(0.05)", opacity: 0 },
+            { opacity: 0.06, offset: 0.08 },
+            { opacity: 0.06, offset: 0.85 },
+            { transform: `translate(-50%, -50%) scale(${end})`, opacity: 0 },
+          ],
+          { duration: DURATION, easing: "ease-in" }
+        );
+        timer = setTimeout(swellNext, DURATION * OVERLAP);
       };
-    };
 
-    // left/top place the untransformed box; scale() works from its centre.
-    const placeIcon = (el, x, y) => {
-      el.style.right = "auto";
-      el.style.left = `${x - el.offsetWidth / 2}px`;
-      el.style.top = `${y - el.offsetHeight / 2}px`;
-    };
-    const centreOf = (el) => ({ x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 });
-
-    const layoutFloatingIcons = () => {
-      const m = measureHero();
-      if (!m) return;
-      const usePins = !isPhone();
-      const placed = [];
-      const auto = [];
-      const nudged = [];
-
-      const candidates = [];
-      for (let y = GRID_STEP / 2; y < m.H; y += GRID_STEP) {
-        for (let x = GRID_STEP / 2; x < m.W; x += GRID_STEP) candidates.push({ x, y });
-      }
-      // A spot is usable when the icon stays inside the header, ICON_GAP px clear
-      // of the photo and text, and clear of the icons already placed.
-      const fits = (x, y, r) =>
-        m.insideHeader(x, y, r) &&
-        m.obstacleGap(x, y, r) >= ICON_GAP &&
-        placed.every((p) => m.iconGap(p, x, y, r) >= ICON_SPACING);
-
-      // 1. Pinned icons go where you put them. If that spot touches the text or
-      //    photo (or another icon), they move to the nearest clear spot instead.
-      m.icons.forEach((el) => {
-        const pos = usePins ? iconPositions[el.dataset.icon] : null;
-        el.classList.toggle("pinned", ARRANGE && !!pos);
-        if (!pos) { auto.push(el); return; }
-        const r = m.peakRadius(el);
-        let x = (pos[0] / 100) * m.W;
-        let y = (pos[1] / 100) * m.H;
-        if (!fits(x, y, r)) {
-          let best = null;
-          let bestDist = Infinity;
-          for (const c of candidates) {
-            const d = Math.hypot(c.x - x, c.y - y);
-            if (d < bestDist && fits(c.x, c.y, r)) { bestDist = d; best = c; }
-          }
-          if (!best) { el.style.visibility = "hidden"; return; }
-          x = best.x;
-          y = best.y;
-          nudged.push(el);
-        }
-        el.style.visibility = "";
-        placeIcon(el, x, y);
-        placed.push({ x, y, r });
-      });
-
-      // 2. Everything else: CODE first (left, level with the photo), then the rest,
-      //    largest first, each at the free spot farthest from icons already placed.
-      const code = auto.find((el) => el.dataset.icon === "code");
-      const rest = auto.filter((el) => el !== code).sort((a, b) => m.peakRadius(b) - m.peakRadius(a));
-
-      (code ? [code, ...rest] : rest).forEach((el) => {
-        const r = m.peakRadius(el);
-        let best = null;
-        let bestScore = -Infinity;
-        for (const c of candidates) {
-          if (!m.insideHeader(c.x, c.y, r) || m.obstacleGap(c.x, c.y, r) < ICON_GAP) continue;
-          // Distance to the nearest icon already placed (none yet = unlimited).
-          let score = Infinity;
-          for (const p of placed) score = Math.min(score, m.iconGap(p, c.x, c.y, r));
-          if (score < ICON_SPACING) continue;
-          if (el === code) score = -(c.x + Math.abs(c.y - m.photoMidY) * 0.5);
-          if (score > bestScore) { bestScore = score; best = c; }
-        }
-        if (!best) {
-          el.style.visibility = "hidden";   // no room on this screen size
-          return;
-        }
-        el.style.visibility = "";
-        placeIcon(el, best.x, best.y);
-        placed.push({ x: best.x, y: best.y, r });
-      });
-
-      if (ARRANGE) updateArrangePanel(m, nudged);
-      return nudged;
-    };
-
-    /* ---- Arrange mode: drag the circles, then copy the positions ---------- */
-    let arrangePanel = null;
-
-    const positionsSnippet = () => {
-      const lines = Object.entries(iconPositions)
-        .map(([name, [x, y]]) => `      ${name}: [${x}, ${y}],`);
-      return lines.length
-        ? `const ICON_POSITIONS = {\n${lines.join("\n")}\n    };`
-        : "const ICON_POSITIONS = {};";
-    };
-
-    const saveArrangement = () => {
-      try { localStorage.setItem(ARRANGE_KEY, JSON.stringify(iconPositions)); } catch (err) { /* private mode */ }
-    };
-
-    function updateArrangePanel(m, nudged = []) {
-      if (!arrangePanel) return;
-      const tooClose = [];
-      m.icons.forEach((el) => {
-        const { x, y } = centreOf(el);
-        const close = el.style.visibility !== "hidden" && m.obstacleGap(x, y, m.peakRadius(el)) < ICON_GAP;
-        el.classList.toggle("too-close", close);
-        if (close) tooClose.push(el.querySelector("img").alt);
-      });
-      const status = arrangePanel.querySelector(".arrange-status");
-      if (isPhone()) {
-        status.textContent = "Phones always use the automatic layout. Arrange on a computer.";
-      } else {
-        const moved = nudged.map((el) => el.querySelector("img").alt);
-        status.textContent = tooClose.length
-          ? `Closer than ${ICON_GAP}px to the text or photo: ${tooClose.join(", ")}`
-          : moved.length
-            ? `Moved clear of the text and photo: ${moved.join(", ")}`
-            : "";
-      }
-      arrangePanel.querySelector("textarea").value = positionsSnippet();
-    }
-
-    const startArrangeMode = () => {
-      document.body.classList.add("arranging");
-      arrangePanel = document.createElement("div");
-      arrangePanel.className = "arrange-panel";
-      arrangePanel.innerHTML = `
-        <h4>Arrange icons</h4>
-        <p>Drag the circles where you want them. A blue ring means the circle is pinned; double-click it to let it place itself again. A circle dropped on the text or photo moves to the nearest clear spot.</p>
-        <p class="arrange-status" aria-live="polite"></p>
-        <div class="arrange-buttons">
-          <button type="button" class="primary" data-act="copy">Copy positions</button>
-          <button type="button" data-act="reset">Reset all</button>
-          <button type="button" data-act="exit">Exit</button>
-        </div>
-        <textarea readonly aria-label="Icon positions"></textarea>`;
-      document.body.appendChild(arrangePanel);
-
-      arrangePanel.addEventListener("click", (e) => {
-        const act = e.target.dataset && e.target.dataset.act;
-        const status = arrangePanel.querySelector(".arrange-status");
-        if (act === "copy") {
-          const area = arrangePanel.querySelector("textarea");
-          area.value = positionsSnippet();
-          const done = () => { status.textContent = "Positions copied."; };
-          if (navigator.clipboard) {
-            navigator.clipboard.writeText(area.value).then(done, () => { area.select(); document.execCommand("copy"); done(); });
-          } else {
-            area.select(); document.execCommand("copy"); done();
-          }
-        } else if (act === "reset") {
-          iconPositions = {};
-          saveArrangement();
-          layoutFloatingIcons();
-        } else if (act === "exit") {
-          location.href = location.pathname;
-        }
-      });
-
-      document.querySelectorAll("header .lang-circle").forEach((el) => {
-        let drag = null;
-        el.addEventListener("pointerdown", (e) => {
-          if (isPhone()) return;
-          e.preventDefault();
-          el.setPointerCapture(e.pointerId);
-          const c = centreOf(el);
-          drag = { sx: e.clientX, sy: e.clientY, x: c.x, y: c.y, moved: false };
-          el.classList.add("dragging");
-        });
-        el.addEventListener("pointermove", (e) => {
-          if (!drag) return;
-          if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 3) drag.moved = true;
-          const header = document.querySelector("header");
-          const x = Math.min(Math.max(drag.x + e.clientX - drag.sx, 0), header.clientWidth);
-          const y = Math.min(Math.max(drag.y + e.clientY - drag.sy, 0), header.clientHeight);
-          placeIcon(el, x, y);
-        });
-        const drop = () => {
-          if (!drag) return;
-          const moved = drag.moved;
-          drag = null;
-          el.classList.remove("dragging");
-          if (!moved) return;   // a plain click doesn't pin
-          const header = document.querySelector("header");
-          const { x, y } = centreOf(el);
-          const round = (v) => Math.round(v * 10) / 10;
-          iconPositions = {
-            ...iconPositions,
-            [el.dataset.icon]: [round((x / header.clientWidth) * 100), round((y / header.clientHeight) * 100)],
-          };
-          const nudgedNow = layoutFloatingIcons() || [];
-          if (nudgedNow.includes(el)) {
-            const c = centreOf(el);
-            iconPositions[el.dataset.icon] = [round((c.x / header.clientWidth) * 100), round((c.y / header.clientHeight) * 100)];
-          }
-          saveArrangement();
-          updateArrangePanel(measureHero(), nudgedNow);
-        };
-        el.addEventListener("pointerup", drop);
-        el.addEventListener("pointercancel", drop);
-        el.addEventListener("dblclick", () => {
-          const { [el.dataset.icon]: _removed, ...others } = iconPositions;
-          iconPositions = others;
-          saveArrangement();
-          layoutFloatingIcons();
-        });
-      });
-    };
-
-    if (ARRANGE) startArrangeMode();
-
-    let iconLayoutTimer = null;
-    window.addEventListener("load", layoutFloatingIcons);
-    window.addEventListener("resize", () => {
-      clearTimeout(iconLayoutTimer);
-      iconLayoutTimer = setTimeout(layoutFloatingIcons, 150);
-    });
+      // Only run while About Me is on screen
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !timer) swellNext();
+      }).observe(about);
+    })();
 
     const projectImages = {
       mealfix: [
