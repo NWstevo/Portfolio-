@@ -119,9 +119,29 @@
       display: block;
     }
 
+    /* Brand logos: white glyph centred on a solid brand-coloured circle */
+    .logo-circle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .lang-circle.logo-circle img {
+      width: 56%;
+      height: 56%;
+      object-fit: contain;
+    }
+
     @media (max-width: 700px) {
+      /* Separate scale property, so it multiplies with the float animation */
       .lang-circle {
-        transform: scale(0.6);
+        scale: 0.6;
+      }
+
+      /* Keep the hero readable on phones: only CODE and the languages float */
+      .tool-logo {
+        display: none;
       }
     }
 
@@ -477,10 +497,10 @@
 
     @keyframes float {
       0%, 100% {
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
       }
       50% {
-        transform: translateY(-30px);
+        transform: translateY(-30px) scale(1.15);
       }
     }
 
@@ -535,6 +555,46 @@
     </div>
     <div class="lang-circle" style="top:8%; right:13%; width:70px; height:70px; animation-duration:5.8s; animation-delay:2.4s;">
       <img src="images/postgres.png" alt="PostgreSQL" style="object-position: center 40%;">
+    </div>
+
+    <!-- CODE University -->
+    <div class="lang-circle logo-circle" data-icon="code" style="top:27%; left:2%; width:96px; height:96px; background:#000000; animation-duration:6.2s; animation-delay:0.3s;">
+      <img src="images/logos/code-university.svg" alt="CODE University">
+    </div>
+
+    <!-- Tools and platforms (hidden on phones) -->
+    <div class="lang-circle logo-circle tool-logo" style="top:4%; left:3%; width:60px; height:60px; background:#181717; animation-duration:5.6s; animation-delay:1.2s;">
+      <img src="images/logos/github.svg" alt="GitHub">
+    </div>
+    <div class="lang-circle logo-circle tool-logo" style="top:30%; left:14.5%; width:64px; height:64px; background:#3FCF8E; animation-duration:6.8s; animation-delay:2.1s;">
+      <img src="images/logos/supabase.svg" alt="Supabase">
+    </div>
+    <div class="lang-circle logo-circle tool-logo" style="top:52%; left:1.5%; width:70px; height:70px; background:#000000; animation-duration:5.9s; animation-delay:0.6s;">
+      <img src="images/logos/nextdotjs.svg" alt="Next.js">
+    </div>
+    <div class="lang-circle logo-circle tool-logo" style="top:52%; left:14%; width:60px; height:60px; background:#00C7B7; animation-duration:7.2s; animation-delay:1.7s;">
+      <img src="images/logos/netlify.svg" alt="Netlify">
+    </div>
+    <div class="lang-circle logo-circle tool-logo" style="top:78%; left:3%; width:72px; height:72px; background:#3DDC84; animation-duration:6.4s; animation-delay:2.6s;">
+      <img src="images/logos/android.svg" alt="Android">
+    </div>
+    <div class="lang-circle logo-circle tool-logo" style="top:85%; left:14%; width:58px; height:58px; background:#1C2024; animation-duration:5.4s; animation-delay:0.9s;">
+      <img src="images/logos/expo.svg" alt="Expo">
+    </div>
+    <div class="lang-circle logo-circle tool-logo" style="top:5%; right:3%; width:58px; height:58px; background:#000000; animation-duration:6.6s; animation-delay:1.4s;">
+      <img src="images/logos/render.svg" alt="Render">
+    </div>
+    <div class="lang-circle logo-circle tool-logo" style="top:20%; right:15.5%; width:58px; height:58px; background:#000000; animation-duration:5.7s; animation-delay:2.3s;">
+      <img src="images/logos/ios.svg" alt="iOS">
+    </div>
+    <div class="lang-circle logo-circle tool-logo" style="top:40%; right:2.5%; width:66px; height:66px; background:#003D8F; animation-duration:7s; animation-delay:0.4s;">
+      <img src="images/logos/ionos.svg" alt="IONOS">
+    </div>
+    <div class="lang-circle logo-circle tool-logo" style="top:60%; right:2.5%; width:60px; height:60px; background:#0B996E; animation-duration:6.1s; animation-delay:1.9s;">
+      <img src="images/logos/brevo.svg" alt="Brevo">
+    </div>
+    <div class="lang-circle logo-circle tool-logo" style="top:84%; right:14%; width:62px; height:62px; background:#DE3723; animation-duration:6.9s; animation-delay:1.1s;">
+      <img src="images/logos/namecheap.svg" alt="Namecheap">
     </div>
 
     <div class="hero-content">
@@ -946,6 +1006,111 @@
 
     window.addEventListener("scroll", revealOnScroll);
     window.addEventListener("load", revealOnScroll);
+
+    /*
+     * Spread the floating icons evenly over the whole header, keeping every icon
+     * at least PHOTO_GAP px away from the profile photo, even at the top of its
+     * bounce (30px up, 115% size) and while the photo floats (10px up).
+     */
+    const PHOTO_GAP = 25;
+    const BOUNCE = 30;
+    const BOUNCE_SCALE = 1.15;
+    const PHOTO_FLOAT = 10;
+    const EDGE = 12;
+
+    const layoutFloatingIcons = () => {
+      const header = document.querySelector("header");
+      const heroContent = document.querySelector(".hero-content");
+      const photo = document.querySelector(".hero-photo");
+      const icons = [...header.querySelectorAll(".lang-circle")]
+        .filter((el) => getComputedStyle(el).display !== "none");
+      if (!icons.length) return;
+
+      const W = header.clientWidth;
+      const H = header.clientHeight;
+      // offset* values ignore CSS transforms, so the fade-in/float animations don't skew this.
+      const photoVisible = photo && getComputedStyle(photo).display !== "none";
+      const px = photoVisible ? heroContent.offsetLeft + photo.offsetLeft + photo.offsetWidth / 2 : -1e6;
+      const py = photoVisible ? heroContent.offsetTop + photo.offsetTop + photo.offsetHeight / 2 : -1e6;
+      const R = photoVisible ? photo.offsetWidth / 2 : 0;
+
+      // The `scale` property (0.6 on phones) shrinks the icon and its bounce together.
+      const baseScale = (el) => parseFloat(getComputedStyle(el).scale) || 1;
+      const bounce = BOUNCE * baseScale(icons[0]);
+      const radius = (el) => (el.offsetWidth / 2) * baseScale(el);           // at rest
+      const peakRadius = (el) => radius(el) * BOUNCE_SCALE;                 // top of bounce
+
+      // Smallest gap between icon edge and photo edge over the whole animation.
+      const gapAt = (x, y, r) => {
+        const dx = x - px;
+        const lo = y - py - bounce;          // icon up, photo down
+        const hi = y - py + PHOTO_FLOAT;     // icon down, photo up
+        const dy = lo <= 0 && hi >= 0 ? 0 : Math.min(Math.abs(lo), Math.abs(hi));
+        return Math.hypot(dx, dy) - R - r;
+      };
+
+      // Find the smallest even grid that has a free cell for every icon.
+      const minR = Math.min(...icons.map(peakRadius));
+      let cells = [];
+      for (let rows = 2; rows <= 20; rows++) {
+        const cols = Math.max(2, Math.round(rows * (W / H)));
+        const cw = W / cols;
+        const ch = H / rows;
+        cells = [];
+        for (let i = 0; i < rows; i++) {
+          for (let j = 0; j < cols; j++) {
+            const x = (j + 0.5) * cw;
+            const y = (i + 0.5) * ch;
+            if (gapAt(x, y, minR) >= PHOTO_GAP) cells.push({ x, y });
+          }
+        }
+        if (cells.length >= icons.length) break;
+      }
+
+      // Take an evenly spaced subset when there are more free cells than icons.
+      if (cells.length > icons.length) {
+        const step = cells.length / icons.length;
+        cells = icons.map((_, k) => cells[Math.floor(k * step + step / 2)]);
+      }
+
+      // CODE University gets the free cell nearest the left edge, level with the photo.
+      const code = icons.find((el) => el.dataset.icon === "code");
+      const order = code ? [code, ...icons.filter((el) => el !== code)] : icons;
+      const free = [...cells];
+      order.forEach((el, n) => {
+        let idx = 0;
+        if (el === code) {
+          const score = (c) => c.x + Math.abs(c.y - py) * 0.5;
+          idx = free.reduce((best, c, k) => (score(c) < score(free[best]) ? k : best), 0);
+        }
+        let { x, y } = free.splice(idx, 1)[0] || { x: EDGE, y: EDGE };
+        const r = peakRadius(el);
+
+        // Push the icon straight out from the photo if it is still too close.
+        const deficit = PHOTO_GAP - gapAt(x, y, r);
+        if (deficit > 0) {
+          const d = Math.hypot(x - px, y - py) || 1;
+          x += ((x - px) / d) * (deficit + 1);
+          y += ((y - py) / d) * (deficit + 1);
+        }
+
+        // Keep the whole icon inside the header, including the bounce.
+        x = Math.min(Math.max(x, r + EDGE), W - r - EDGE);
+        y = Math.min(Math.max(y, r + bounce + EDGE), H - r - EDGE);
+
+        // left/top place the untransformed box; scale() works from its centre.
+        el.style.right = "auto";
+        el.style.left = `${x - el.offsetWidth / 2}px`;
+        el.style.top = `${y - el.offsetHeight / 2}px`;
+      });
+    };
+
+    let iconLayoutTimer = null;
+    window.addEventListener("load", layoutFloatingIcons);
+    window.addEventListener("resize", () => {
+      clearTimeout(iconLayoutTimer);
+      iconLayoutTimer = setTimeout(layoutFloatingIcons, 150);
+    });
 
     const projectImages = {
       mealfix: [
